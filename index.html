@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta GraphQL - Países e Idiomas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .country {
+            background-color: #fff;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .country h3 {
+            margin: 0 0 10px 0;
+        }
+        .country p {
+            color: #555;
+        }
+        .languages {
+            list-style-type: none;
+            padding: 0;
+        }
+        .languages li {
+            background-color: #e9ecef;
+            margin: 5px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Lista de Países e Seus Idiomas (Consulta GraphQL)</h1>
+        <div id="countries"></div>
+    </div>
+
+    <script>
+        // Função para fazer a requisição GraphQL
+        async function fetchCountries() {
+            const query = `
+                query {
+                    countries {
+                        code
+                        name
+                        capital
+                        currency
+                        languages {
+                            name
+                        }
+                    }
+                }
+            `;
+            const response = await fetch('https://countries.trevorblades.com/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ query }),
+            });
+
+            const result = await response.json();
+            const countries = result.data.countries;
+
+            // Preenche o HTML com os dados
+            const countriesContainer = document.getElementById('countries');
+            countries.forEach(country => {
+                const countryElement = document.createElement('div');
+                countryElement.classList.add('country');
+                countryElement.innerHTML = `
+                    <h3>${country.name}</h3>
+                    <p><strong>Capital:</strong> ${country.capital}</p>
+                    <p><strong>Código:</strong> ${country.code}</p>
+                    <p><strong>Moeda:</strong> ${country.currency}</p>
+                    <p><strong>Idiomas:</strong></p>
+                    <ul class="languages">
+                        ${country.languages.map(language => `<li>${language.name}</li>`).join('')}
+                    </ul>
+                `;
+                countriesContainer.appendChild(countryElement);
+            });
+        }
+
+        // Chama a função para buscar os dados assim que a página carrega
+        window.onload = fetchCountries;
+    </script>
+
+</body>
+</html>
